@@ -150,12 +150,35 @@ function entrada(msj) {
     '<label>Usuario<input id="eUsu" name="usuario" required autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label>' +
     '<label>PIN de 6 números<input id="ePin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="' + (nueva ? 'new' : 'current') + '-password"></label>' +
     '<p class="err" role="alert">' + h(msj || '') + '</p><button class="btn lleno">' + (nueva ? 'Crear cuenta' : 'Entrar') + '</button>' + (nueva ? '' : '<p class="ayuda">¿Olvidaste tu PIN? Pídele uno nuevo a la directora.</p>') + '</form></div>';
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); apagaMusica(); ponMusica();
   $('#fEntrar').onsubmit = function (e) {
     e.preventDefault(); var d = Object.fromEntries(new FormData(e.target));
     hacer($('.btn', e.target), async function () { var r = await api(nueva ? 'primeraVez' : 'entrar', d); tk.poner(r.token); await cargar(); S.nueva = false; S.vista = 'inicio'; pinta(); });
   };
 }
+
+/* ---------- nuestra canción (reproductor de Suno) ----------
+   El reproductor vive fuera de #app para que la canción no se corte al cambiar de pantalla.
+   Para cambiar de canción, reemplaza el identificador. */
+var CANCION = '239ad716-b656-43e5-a8b9-388dae72da99', mus = null, alto = null, tocada = false;
+function ponMusica() {
+  var lugar = $('#lugarMusica');
+  if (!mus) {
+    if (!lugar) return;
+    mus = document.createElement('div'); mus.id = 'musica';
+    mus.innerHTML = '<iframe title="Reproductor de nuestra canción" src="https://suno.com/embed/' + CANCION + '" allow="autoplay; encrypted-media"></iframe>';
+    alto = document.createElement('button'); alto.id = 'altoMusica'; alto.type = 'button'; alto.textContent = 'Apagar música'; alto.hidden = true;
+    document.body.appendChild(mus); document.body.appendChild(alto);
+    alto.onclick = function () { apagaMusica(); ponMusica(); };
+    window.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement === $('iframe', mus)) tocada = true; }, 0); });
+    window.addEventListener('resize', ponMusica);
+    if (window.ResizeObserver) new ResizeObserver(ponMusica).observe(app);
+  }
+  mus.classList.toggle('fuera', !lugar);
+  alto.hidden = !!lugar || !tocada;
+  if (lugar) { var q = lugar.getBoundingClientRect(); mus.style.top = (q.top + window.scrollY) + 'px'; mus.style.left = (q.left + window.scrollX) + 'px'; mus.style.width = q.width + 'px'; }
+}
+function apagaMusica() { if (!mus) return; tocada = false; var f = $('iframe', mus), n = f.cloneNode(); f.replaceWith(n); }
 
 /* ---------- pantallas ---------- */
 var V = {};
@@ -168,13 +191,14 @@ function pinta() {
     '<main>' + V[S.vista]() + '</main><nav aria-label="Secciones">' + [['inicio', 'Inicio'], ['clases', 'Clases'], ['planes', 'Planes'], ['ninos', 'Niños'], ['ia', 'Ayuda IA']].map(function (n) {
       return '<button data-a="ir" data-v="' + n[0] + '"' + (S.vista === n[0] ? ' aria-current="page"' : '') + '><i>' + ico(n[0]) + '</i>' + n[1] + '</button>';
     }).join('') + '</nav></div>';
-  window.scrollTo(0, y);
+  window.scrollTo(0, y); ponMusica();
 }
 function mesNav() { return '<div class="fila"><button class="flecha" data-a="mes" data-n="-1" aria-label="Mes anterior">‹</button><h2 class="crece" style="text-align:center">' + mesNom(S.mes) + '</h2><button class="flecha" data-a="mes" data-n="1" aria-label="Mes siguiente">›</button></div>'; }
 V.inicio = function () {
   var yo = S.d.yo, sig = S.d.clases.filter(function (c) { return c.fecha >= hoy() && c.estado === 'programada' && (dir() || c.maestroId === yo.id); }).sort(porFecha), o = '';
   var ver = versoDe(mas(hoy(), S.otro || 0));
   o += '<h1>Hola, ' + h(yo.nombre.split(' ')[0]) + '</h1><section class="verso">' + escena(ver[3]) + '<div class="txt"><p class="peq">Versículo de hoy</p><p class="frase">' + h(ver[1]) + '</p><p><b>' + h(ver[0]) + '</b></p><p class="gris">' + h(ver[2]) + '</p><div class="fila"><button class="btn claro chico" data-a="copiaVerso">Copiar versículo</button>' + (DEMO ? '<button class="btn sol chico" data-a="otroVerso">Ver otro día (solo demo)</button>' : '') + '</div></div></section>';
+  o += '<section class="cancion"><h2>Nuestra canción</h2><div id="lugarMusica"></div><a class="liga" href="https://suno.com/song/' + CANCION + '" target="_blank" rel="noopener">¿No suena? Ábrela en Suno</a></section>';
   if (sig.length) {
     var f = sig[0].fecha, l = sig.filter(function (c) { return c.fecha === f; });
     o += '<section class="prox"><div class="txt"><div class="junto"><p>' + (f === hoy() ? 'Hoy hay clase' : (dir() ? 'La próxima clase' : 'Tu próxima clase')) + '</p><h2 class="may">' + h(larga(f)) + '</h2></div><div>' +
