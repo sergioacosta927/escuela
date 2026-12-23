@@ -1,5 +1,5 @@
 /* Guarda la pantalla para abrir rápido; los datos siempre vienen de internet */
-var C = 'ids-1', L = ['./', 'index.html', 'estilo.css', 'app.js', 'config.js', 'icono-192.png'];
+var C = 'ids-3', L = ['./', 'index.html', 'estilo.css', 'app.js', 'config.js', 'icono-192.png'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(C).then(function (c) { return c.addAll(L); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf('ids-') === 0 && x !== C; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

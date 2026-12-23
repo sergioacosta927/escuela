@@ -1,5 +1,60 @@
 (function () {
 'use strict';
+/* Versículo del día: Reina-Valera Antigua (1909, dominio público). Cada fila: cita, texto, explicación sencilla, dibujo */
+var VERSOS = [
+['Salmos 118:24', 'Este es el día que hizo Jehová; nos gozaremos y alegraremos en él.', 'Hoy es un regalo de Dios: disfrútalo con alegría.', 0],
+['Salmos 23:1', 'Jehová es mi pastor; nada me faltará.', 'Dios me cuida como un pastor cuida a sus ovejas.', 4],
+['Génesis 1:1', 'En el principio crió Dios los cielos y la tierra.', 'Todo lo que ves comenzó con Dios.', 0],
+['Salmos 119:105', 'Lámpara es a mis pies tu palabra, y lumbrera a mi camino.', 'La Biblia me ayuda a saber por dónde ir.', 6],
+['Mateo 19:14', 'Dejad a los niños, y no les impidáis de venir a mí; porque de los tales es el reino de los cielos.', 'Jesús quiere a los niños cerca de Él.', 3],
+['Salmos 4:8', 'En paz me acostaré, y asimismo dormiré; porque solo tú, Jehová, me harás estar confiado.', 'Puedo dormir tranquilo porque Dios me cuida.', 1],
+['Génesis 9:13', 'Mi arco pondré en las nubes, el cual será por señal de convenio entre mí y la tierra.', 'El arcoíris nos recuerda que Dios cumple lo que promete.', 5],
+['Filipenses 4:13', 'Todo lo puedo en Cristo que me fortalece.', 'Con la fuerza de Jesús puedo enfrentar lo difícil.', 0],
+['Josué 1:9', 'Mira que te mando que te esfuerces y seas valiente: no temas ni desmayes, porque Jehová tu Dios será contigo en donde quiera que fueres.', 'Sé valiente: Dios va contigo a todas partes.', 2],
+['Juan 3:16', 'Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.', 'Dios nos amó tanto que nos dio a Jesús.', 0],
+['Salmos 19:1', 'Los cielos cuentan la gloria de Dios, y la expansión denuncia la obra de sus manos.', 'El cielo nos muestra lo grande que es Dios.', 1],
+['Efesios 4:32', 'Antes sed los unos con los otros benignos, misericordiosos, perdonándoos los unos a los otros, como también Dios os perdonó en Cristo.', 'Sean buenos y perdónense, como Dios nos perdona.', 3],
+['Salmos 56:3', 'En el día que temo, yo en ti confío.', 'Cuando tengo miedo, confío en Dios.', 2],
+['Mateo 5:14', 'Vosotros sois la luz del mundo: una ciudad asentada sobre un monte no se puede esconder.', 'Tus buenas acciones alumbran a los demás.', 6],
+['Salmos 100:3', 'Reconoced que Jehová él es Dios: él nos hizo, y no nosotros a nosotros mismos. Pueblo suyo somos, y ovejas de su prado.', 'Dios nos hizo y somos suyos.', 4],
+['Proverbios 3:5', 'Fíate de Jehová de todo tu corazón, y no estribes en tu prudencia.', 'Confía en Dios más que en tus propias ideas.', 6],
+['1 Juan 4:19', 'Nosotros le amamos a él, porque él nos amó primero.', 'Dios nos quiso primero, por eso lo queremos.', 3],
+['Isaías 41:10', 'No temas, que yo soy contigo; no desmayes, que yo soy tu Dios que te esfuerzo: siempre te ayudaré, siempre te sustentaré con la diestra de mi justicia.', 'No tengas miedo: Dios te ayuda y te sostiene.', 2],
+['Salmos 139:14', 'Te alabaré; porque formidables, maravillosas son tus obras: estoy maravillado, y mi alma lo conoce mucho.', 'Dios me hizo de una manera maravillosa.', 3],
+['Juan 8:12', 'Yo soy la luz del mundo: el que me sigue, no andará en tinieblas, mas tendrá la lumbre de la vida.', 'Con Jesús nunca caminamos a oscuras.', 6],
+['1 Pedro 5:7', 'Echando toda vuestra solicitud en él, porque él tiene cuidado de vosotros.', 'Cuéntale a Dios lo que te preocupa: Él te cuida.', 4],
+['Salmos 46:1', 'Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones.', 'Dios nos protege y nos ayuda en los problemas.', 5],
+['Proverbios 17:17', 'En todo tiempo ama el amigo; y el hermano para la angustia es nacido.', 'Un buen amigo te quiere siempre, también en lo difícil.', 3],
+['Salmos 136:1', 'Alabad a Jehová, porque es bueno; porque para siempre es su misericordia.', 'Demos gracias a Dios: su amor nunca se acaba.', 0],
+['Lucas 6:31', 'Y como queréis que os hagan los hombres, así hacedles también vosotros.', 'Trata a los demás como quieres que te traten.', 3],
+['Santiago 1:17', 'Toda buena dádiva y todo don perfecto es de lo alto, que desciende del Padre de las luces, en el cual no hay mudanza, ni sombra de variación.', 'Todo lo bueno viene de Dios, y Él no cambia.', 1],
+['Salmos 150:6', 'Todo lo que respira alabe a Jah. Aleluya.', 'Que todo lo que vive cante a Dios.', 4],
+['Jeremías 33:3', 'Clama a mí, y te responderé, y te enseñaré cosas grandes y dificultosas que tú no sabes.', 'Habla con Dios: Él te escucha y te enseña.', 1],
+['Hebreos 13:8', 'Jesucristo es el mismo ayer, y hoy, y por los siglos.', 'Jesús nunca cambia: siempre es bueno.', 2],
+['Números 6:24', 'Jehová te bendiga, y te guarde.', 'Que Dios te bendiga y te cuide hoy.', 5],
+['Salmos 34:8', 'Gustad, y ved que es bueno Jehová: dichoso el hombre que confiará en él.', 'Quien confía en Dios descubre lo bueno que es.', 0]
+];
+function escena(n) {
+  function nube(x, y, e, c, k) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + e + ')"><g class="' + (k || 'va') + '"><path fill="' + (c || '#fff') + '" d="M8 40a18 18 0 0 1 4-35a26 26 0 0 1 48-2a20 20 0 0 1 30 14a13 13 0 0 1-2 23z"/></g></g>'; }
+  function flor(x, y, c, k) { return '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0q3 18 0 44" stroke="#1c7a46" stroke-width="4" fill="none"/><path d="M1 26q14-12 20-4q-8 12-20 8z" fill="#2f9e5b"/><g class="mece' + (k ? ' r1' : '') + '">' + [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cx="0" cy="-11" rx="7" ry="10" fill="' + c + '" transform="rotate(' + a + ')"/>'; }).join('') + '<circle r="6" fill="#ffd268"/></g></g>'; }
+  function mari(x, y, c, k) { return '<g transform="translate(' + x + ' ' + y + ')"><g class="sube ' + (k || '') + '"><g class="ala"><path fill="' + c + '" d="M0 0C-6-20-26-22-24-6C-23 2-10 4 0 0C-14 4-18 18-8 18C-2 18 0 8 0 0zM0 0C6-20 26-22 24-6C23 2 10 4 0 0C14 4 18 18 8 18C2 18 0 8 0 0z"/></g><path d="M0-8V13" stroke="#2e1458" stroke-width="4" stroke-linecap="round"/></g></g>'; }
+  function oveja(x, y, e, k) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + e + ')"><path d="M-14 16V32M14 16V32" stroke="#2e1458" stroke-width="6" stroke-linecap="round"/><path fill="#fff" d="M-28 12a13 13 0 0 1-2-22a15 15 0 0 1 20-14a18 18 0 0 1 26 1a15 15 0 0 1 15 18a13 13 0 0 1-7 19q-26 10-52-2z"/><g class="come' + (k ? ' r1' : '') + '"><path d="M24-12q18-8 22 6q0 14-12 15q-11-2-10-21z" fill="#4a2f6b"/><path d="M25-10q-9 0-11 8q9 3 13-3z" fill="#4a2f6b"/><circle cx="35" cy="-4" r="2.500" fill="#fff"/></g></g>'; }
+  function sol(x, y, r) { var s = ''; for (var i = 0; i < 12; i++) s += '<path d="M-7 ' + (-r - 8) + 'L0 ' + (-r - 30) + 'L7 ' + (-r - 8) + 'z" transform="rotate(' + i * 30 + ')"/>'; return '<g transform="translate(' + x + ' ' + y + ')"><g class="gira" fill="#ffd268">' + s + '</g><circle r="' + r + '" fill="#ffe9a8"/></g>'; }
+  function estr(l) { return l.map(function (p, i) { return '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + (p[2] || 1) + ')"><path class="brilla r' + i % 4 + '" fill="#ffe9a8" d="M0-8L2-2L8 0L2 2L0 8L-2 2L-8 0L-2-2z"/></g>'; }).join(''); }
+  var d = [
+    /* 0 amanecer en los cerros */ function () { return '<rect width="400" height="260" fill="#ff9d5c"/><path fill="#ffb87a" d="M0 0H400V96Q200 140 0 96z"/>' + sol(210, 122, 40) + nube(20, 30, .9, '#fff3e2') + nube(270, 24, .7, '#fff3e2', 'va r1') + '<path fill="#7a3f9e" d="M0 172L70 112L122 158L196 96L262 160L330 116L400 168V260H0z"/><path fill="#1f9d8f" d="M0 196Q90 140 200 188T400 178V260H0z"/><path fill="#2f9e5b" d="M0 226Q120 180 250 220T400 212V260H0z"/><g transform="translate(96 74)"><g class="sube"><path d="M0 0q8-9 15 0q8-9 15 0M34 14q6-7 11 0q6-7 11 0" fill="none" stroke="#2e1458" stroke-width="3.500" stroke-linecap="round"/></g></g>'; },
+    /* 1 noche */ function () { return '<rect width="400" height="260" fill="#2e1458"/><path fill="#3f1c70" d="M0 90Q200 30 400 100V260H0z"/><path fill="#ffe9a8" d="M306 30a38 38 0 1 0 34 56a32 32 0 1 1-34-56z"/>' + estr([[40, 40], [92, 74, .7], [142, 30, 1.200], [190, 82, .8], [236, 40], [262, 98, .6], [66, 112, .9], [366, 112, .8], [128, 116, .6], [22, 84, .6]]) + '<path fill="#1b0c38" d="M0 196Q110 140 230 184T400 168V260H0z"/><g fill="#14786d"><path d="M0 226Q140 186 270 220T400 210V260H0z"/></g><path fill="#5a2a9c" d="M92 178h52v42H92z"/><path fill="#e8364f" d="M84 182l34-28l34 28z"/><path class="brilla" fill="#ffd268" d="M108 192h20v16h-20z"/>'; },
+    /* 2 barca */ function () { return '<rect width="400" height="260" fill="#8fdcd3"/>' + sol(326, 56, 26) + nube(34, 26, 1, '#fff') + nube(200, 44, .7, '#fff', 'va r1') + '<path fill="#35b8a8" d="M0 148H400V260H0z"/><g transform="translate(196 150)"><g class="barca"><path d="M0 14V-92" stroke="#4a2f6b" stroke-width="6"/><path fill="#fff" d="M6-88Q60-40 56 4H6z"/><path fill="#ffab1f" d="M-6-74Q-44-34-40 4H-6z"/><path fill="#e8364f" d="M-66 14H66Q56 46 32 46H-32Q-56 46-66 14z"/><path fill="#ffd268" d="M-62 20H62L58 28H-58z"/></g></g><g class="ola"><path fill="#1f9d8f" d="M-60 186q20-14 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V260H-60z"/></g><g class="ola r1"><path fill="#14786d" d="M-60 216q20-14 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V270H-60z"/></g>'; },
+    /* 3 jardín */ function () { return '<rect width="400" height="260" fill="#c9efe9"/>' + nube(30, 22, .9) + nube(290, 34, .8, '#fff', 'va r1') + '<path fill="#67cf97" d="M0 172Q110 128 220 166T400 154V260H0z"/><path fill="#2f9e5b" d="M0 214Q130 178 260 208T400 200V260H0z"/>' + flor(52, 180, '#e8364f') + flor(112, 196, '#ffab1f', 1) + flor(176, 176, '#8a54d1') + flor(240, 194, '#f7597c', 1) + flor(306, 178, '#ffab1f') + flor(360, 192, '#8a54d1', 1) + mari(128, 92, '#5a2a9c') + mari(228, 66, '#ff8a4d', 'r1') + mari(312, 106, '#e8364f', 'r2'); },
+    /* 4 ovejas */ function () { return '<rect width="400" height="260" fill="#b9e6f5"/>' + sol(70, 54, 24) + nube(150, 22, .9) + nube(286, 40, .8, '#fff', 'va r1') + '<path fill="#7fd08a" d="M0 146Q100 98 210 142T400 122V260H0z"/><path fill="#3fae5a" d="M0 198Q140 158 280 194T400 184V260H0z"/><path fill="#8a5a35" d="M344 92h12v62h-12z"/><circle cx="350" cy="80" r="34" fill="#1c7a46"/><circle cx="328" cy="94" r="20" fill="#2f9e5b"/>' + oveja(116, 160, 1) + oveja(238, 150, .8, 1) + oveja(300, 204, 1.150) + oveja(56, 212, .9, 1); },
+    /* 5 arca y arcoíris */ function () { return '<rect width="400" height="260" fill="#cfe9fb"/><g fill="none" stroke-width="13" class="brillo">' + ['#e8364f', '#ffab1f', '#ffd268', '#2f9e5b', '#35b8a8', '#8a54d1'].map(function (c, i) { return '<path stroke="' + c + '" d="M' + (40 + i * 13) + ' 200a' + (160 - i * 13) + ' ' + (160 - i * 13) + ' 0 0 1 ' + (320 - i * 26) + ' 0"/>'; }).join('') + '</g>' + nube(4, 116, 1.200) + nube(292, 116, 1.200, '#fff', 'va r1') + '<g transform="translate(200 170)"><g class="barca"><path fill="#b5713a" d="M-78 4H78Q68 50 40 50H-40Q-68 50-78 4z"/><path stroke="#8a5226" stroke-width="4" d="M-72 20H72M-62 35H62"/><path fill="#ffe0ae" d="M-42-32H42V4H-42z"/><path fill="#e8364f" d="M-54-30L0-60L54-30z"/><path fill="#5a2a9c" d="M-28-20h18v16h-18zM10-20h18v16H10z"/></g></g><g class="ola"><path fill="#1f9d8f" d="M-60 206q20-14 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V270H-60z"/></g><g class="ola r1"><path fill="#14786d" d="M-60 230q20-14 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V280H-60z"/></g>'; },
+    /* 6 lámpara en el camino */ function () { return '<rect width="400" height="260" fill="#4a2085"/><path fill="#5a2a9c" d="M0 70Q200 10 400 80V260H0z"/>' + estr([[44, 34], [110, 60, .7], [330, 36, 1.100], [370, 84, .7], [270, 30, .6], [66, 96, .6]]) + '<path fill="#14786d" d="M0 168Q120 118 210 146T400 142V260H0z"/><path fill="#0f5a52" d="M0 210Q90 176 180 200T400 190V260H0z"/><path fill="#ffe0ae" d="M196 146C184 168 244 176 226 198C206 220 150 230 142 262H286C296 232 268 216 262 196C256 172 212 166 208 146z"/><g transform="translate(120 128)"><circle class="brillo" r="66" fill="#ffd268" opacity=".35"/><circle r="40" fill="#ffd268" opacity=".45"/><path d="M-16-34q16-18 32 0" stroke="#ffab1f" stroke-width="6" fill="none"/><path fill="#e8364f" d="M-24-34H24L18-20H-18zM-24 34H24L20 46H-20z"/><path fill="#fff3d0" d="M-20-20H20L24 34H-24z"/><g class="llama"><path fill="#ff8a4d" d="M0-14C16 4 14 28 0 28C-14 28-16 4 0-14z"/><path fill="#ffd268" d="M0 4C8 12 7 26 0 26C-7 26-8 12 0 4z"/></g></g>'; }
+  ];
+  return '<svg class="escena" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + d[n % 7]() + '</svg>';
+}
+function versoDe(f) { var p = f.split('-'), n = Math.round(Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5); return VERSOS[((n % VERSOS.length) + VERSOS.length) % VERSOS.length]; }
+
+
 var DEMO = !!window.IDS_DEMO, API = String(window.IDS_CONEXION || '').trim();
 var S = { token: null, d: null, vista: 'inicio', mes: null, dia: null, fPlan: 'todos', fGrupo: '', ia: 'planeacion', chat: [], resIA: null, resumen: null };
 var $ = function (s, r) { return (r || document).querySelector(s); }, app = $('#app'), hoja = $('#hoja'), AV = $('#aviso');
@@ -7,21 +62,9 @@ hoja.addEventListener('close', function () { document.body.appendChild(AV); });
 var COL = ['#ffc529', '#4db4ee', '#ff8a70', '#67cf97', '#c093ea', '#f7a8cf'];
 function h(v) { return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-/* ---------- vitral ---------- */
-function vitral(recorta) {
-  var cx = 270, cy = 132, n = 22, s = '', cs = ['#2f59d9', '#4db4ee', '#1f3fae', '#7a3db5', '#3a78e0', '#4db4ee', '#23389c'], cal = ['#ffc529', '#ff9d3c', '#ffd968', '#ff8a70'];
-  function p(a, r) { return (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r).toFixed(1); }
-  for (var i = 0; i < n; i++) {
-    var a = i / n * 6.2832, b = (i + 1) / n * 6.2832, r1 = 92 + (i % 3) * 16, r2 = 92 + ((i + 1) % 3) * 16;
-    s += '<path fill="' + cs[i % 7] + '" d="M' + p(a, r1) + 'L' + p(a, 480) + 'L' + p(b, 480) + 'L' + p(b, r2) + 'z"/><path fill="' + cal[i % 4] + '" d="M' + p(a, 46) + 'L' + p(a, r1) + 'L' + p(b, r2) + 'L' + p(b, 46) + 'z"/>';
-  }
-  s += '<circle cx="' + cx + '" cy="' + cy + '" r="47" fill="#fff3c4"/>';
-  s += '<path fill="#1f8a55" d="M-10 250Q90 176 210 236L170 330H-10z"/><path fill="#67cf97" d="M210 236Q310 190 410 226V330H170z"/><path fill="#14693f" d="M-10 292Q120 236 260 296L250 330H-10z"/><path fill="#a9dd6a" d="M260 296Q340 254 410 280V330H250z"/>';
-  /* paloma */
-  s += '<g transform="translate(118 122)"><path fill="#fff" d="M-62 14Q-30 -2 -8 6Q2 -46 48 -58Q46 -26 30 4Q52 0 62 -10Q74 -14 80 -2L92 4L78 8Q66 36 28 38Q-10 40 -30 24z"/><path fill="#dfe8ff" d="M-8 6Q2 -46 48 -58Q46 -26 30 4Q10 18 -8 6z"/><path fill="#67cf97" d="M90 4q14 -6 22 4q-12 8 -22 -4zM98 8q4 14 -4 20q-8 -8 4 -20z"/><circle cx="68" cy="0" r="2.6" fill="#1b2350" stroke="none"/></g>';
-  return '<svg viewBox="' + (recorta || '0 0 400 320') + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#1b2350" stroke-width="4" stroke-linejoin="round">' + s + '</g></svg>';
-}
-var MARCA = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 38V20a16 16 0 0 1 32 0v18z" fill="#fff3c4"/><g stroke="#1b2350" stroke-width="1.8" stroke-linejoin="round"><path fill="#ffc529" d="M20 4a16 16 0 0 0-16 16l16 4z"/><path fill="#ff8a70" d="M20 4a16 16 0 0 1 16 16l-16 4z"/><path fill="#4db4ee" d="M4 20v18h16V24z"/><path fill="#67cf97" d="M36 20v18H20V24z"/></g></svg>';
+/* ---------- dibujos ---------- */
+var LETRAS = '<rect x="14" y="72" width="46" height="110" rx="16" fill="#1f9d8f"/><path d="M38 24C42 6 62 2 78 8C72 24 56 32 38 24z" fill="#2f9e5b"/><circle cx="37" cy="44" r="22" fill="#e8364f"/><circle cx="30" cy="37" r="5" fill="#fff"/><path d="M78 88A16 16 0 0 1 94 72H124A55 55 0 0 1 124 182H94A16 16 0 0 1 78 166z" fill="#5a2a9c"/><path d="M126 158C92 134 98 102 114 102C122 102 126 108 126 112C126 108 130 102 138 102C154 102 160 134 126 158z" fill="#fff"/><path d="M264 104C257 92 245 88 233 88C196 88 198 121 232 127C268 133 268 166 232 166C218 166 208 161 201 150" fill="none" stroke="#ffab1f" stroke-width="32" stroke-linecap="round"/>';
+var MARCA = '<svg viewBox="-22 -14 334 218" aria-hidden="true"><rect x="-22" y="-14" width="334" height="218" rx="52" fill="#fff"/>' + LETRAS + '</svg>', LOGO = '<svg class="logo" viewBox="0 0 290 190" role="img" aria-label="IDS Kids Coatepec">' + LETRAS + '</svg>';
 var IC = {
   inicio: '<path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/>', clases: '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>',
   planes: '<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/>', ninos: '<circle cx="8" cy="8" r="3.4"/><circle cx="17" cy="9.5" r="2.6"/><path d="M2.5 20c0-8 11-8 11 0zM15.500 14c4-1 6 2 6 6h-4"/>',
@@ -116,13 +159,14 @@ function md(t) {
 
 /* ---------- entrada ---------- */
 function entrada(msj) {
-  var nueva = S.nueva;
-  app.innerHTML = '<div class="entrada"><div class="vitral">' + vitral() + '</div><form id="fEntrar"><div class="junto"><h1>' + h(S.escuela || 'IDS Escuela Dominical') + '</h1><p class="gris">' +
+  var nueva = S.nueva, ver = versoDe(mas(hoy(), S.otro || 0));
+  app.innerHTML = '<div class="entrada"><div class="dibujo">' + escena(ver[3]) + '<div class="cita"><p>' + h(ver[1]) + '</p><b>' + h(ver[0]) + '</b></div></div><form id="fEntrar">' + LOGO + '<div class="junto"><h1>' + h(S.escuela || 'IDS Kids Coatepec') + '</h1><p class="gris">' +
     (nueva ? 'Es la primera vez que se abre. Crea la cuenta de la directora.' : 'Entra con el usuario y PIN que te dio la directora.') + '</p></div>' +
     (nueva ? '<label>Nombre completo<input id="eNom" name="nombre" required autocomplete="name"></label>' : '') +
     '<label>Usuario<input id="eUsu" name="usuario" required autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label>' +
     '<label>PIN de 6 números<input id="ePin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="' + (nueva ? 'new' : 'current') + '-password"></label>' +
     '<p class="err" role="alert">' + h(msj || '') + '</p><button class="btn lleno">' + (nueva ? 'Crear cuenta' : 'Entrar') + '</button>' + (nueva ? '' : '<p class="ayuda">¿Olvidaste tu PIN? Pídele uno nuevo a la directora.</p>') + '</form></div>';
+  window.scrollTo(0, 0);
   $('#fEntrar').onsubmit = function (e) {
     e.preventDefault(); var d = Object.fromEntries(new FormData(e.target));
     hacer($('.btn', e.target), async function () { var r = await api(nueva ? 'primeraVez' : 'entrar', d); tk.poner(r.token); await cargar(); S.nueva = false; S.vista = 'inicio'; pinta(); });
@@ -145,10 +189,11 @@ function pinta() {
 function mesNav() { return '<div class="fila"><button class="flecha" data-a="mes" data-n="-1" aria-label="Mes anterior">‹</button><h2 class="crece" style="text-align:center">' + mesNom(S.mes) + '</h2><button class="flecha" data-a="mes" data-n="1" aria-label="Mes siguiente">›</button></div>'; }
 V.inicio = function () {
   var yo = S.d.yo, sig = S.d.clases.filter(function (c) { return c.fecha >= hoy() && c.estado === 'programada' && (dir() || c.maestroId === yo.id); }).sort(porFecha), o = '';
-  o += '<h1>Hola, ' + h(yo.nombre.split(' ')[0]) + '</h1>';
+  var ver = versoDe(mas(hoy(), S.otro || 0));
+  o += '<h1>Hola, ' + h(yo.nombre.split(' ')[0]) + '</h1><section class="verso">' + escena(ver[3]) + '<div class="txt"><p class="peq">Versículo de hoy</p><p class="frase">' + h(ver[1]) + '</p><p><b>' + h(ver[0]) + '</b></p><p class="gris">' + h(ver[2]) + '</p><div class="fila"><button class="btn claro chico" data-a="copiaVerso">Copiar versículo</button>' + (DEMO ? '<button class="btn sol chico" data-a="otroVerso">Ver otro día (solo demo)</button>' : '') + '</div></div></section>';
   if (sig.length) {
     var f = sig[0].fecha, l = sig.filter(function (c) { return c.fecha === f; });
-    o += '<section class="prox"><div class="vitral">' + vitral('20 20 360 200') + '</div><div class="txt"><div class="junto"><p>' + (f === hoy() ? 'Hoy hay clase' : (dir() ? 'La próxima clase' : 'Tu próxima clase')) + '</p><h2 class="may">' + h(larga(f)) + '</h2></div><div>' +
+    o += '<section class="prox"><div class="txt"><div class="junto"><p>' + (f === hoy() ? 'Hoy hay clase' : (dir() ? 'La próxima clase' : 'Tu próxima clase')) + '</p><h2 class="may">' + h(larga(f)) + '</h2></div><div>' +
       l.map(function (c) { var g = gru(c.grupoId); return '<button class="turno" data-a="clase" data-id="' + h(c.id) + '">' + pto(g) + '<span class="crece junto"><b>' + h(g.nombre) + ', ' + hh(c.hora) + '</b><span class="peq">' + h(dir() ? mae(c.maestroId) : (c.tema || 'Sin tema todavía')) + '</span></span>' + chipPlan(planDe(c)) + '</button>'; }).join('') + '</div></div></section>';
   } else o += '<div class="vacio"><h2>No hay clases programadas</h2><p>' + (dir() ? 'Genera el rol de maestros y aparecerán aquí.' : 'Cuando la directora te asigne una clase, la verás aquí.') + '</p>' + (dir() ? '<button class="btn" data-a="rol">Generar rol</button>' : '') + '</div>';
   if (dir()) {
@@ -370,6 +415,11 @@ var ACC = {
   salir: function () { tk.poner(null); S.d = null; S.chat = []; S.resIA = S.resumen = S.mes = S.dia = null; hoja.close(); entrada(); },
   cambiaDemo: async function (b) { S.token = window.IDS_DEMO.token(dir() ? 'maestro' : 'directora'); S.chat = []; S.resIA = S.mes = S.dia = null; await hacer(b, cargar); S.vista = 'inicio'; pinta(); },
   usarIA: function () { var r = S.resIA; hEditaPlan('', { titulo: r.titulo || r.tema, pasaje: r.pasaje || '', contenido: r.contenido, tipo: r.tipo === 'actividades' ? 'material' : 'planeacion' }); },
+  otroVerso: function () { S.otro = (S.otro || 0) + 1; pinta(); },
+  copiaVerso: function () {
+    var v = versoDe(mas(hoy(), S.otro || 0)), t = '"' + v[1] + '"\n' + v[0] + ' (Reina-Valera Antigua)';
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { avisa('Versículo copiado. Pégalo en WhatsApp.'); }, function () { abre('Versículo para copiar', '<textarea id="cp" readonly>' + h(t) + '</textarea>'); $('#cp').select(); });
+  },
   copiaRol: function () {
     var t = '*Rol de ' + mesNom(S.mes) + '*\n', u = '';
     S.d.clases.filter(function (c) { return c.fecha.slice(0, 7) === S.mes && c.estado !== 'cancelada'; }).sort(porFecha).forEach(function (c) { if (c.fecha !== u) { u = c.fecha; t += '\n*' + larga(u) + '*\n'; } t += gru(c.grupoId).nombre + ' (' + hh(c.hora) + '): ' + mae(c.maestroId) + '\n'; });
@@ -393,10 +443,10 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 (async function () {
   $('#vid0').innerHTML = MARCA;
   if (DEMO) { S.token = window.IDS_DEMO.token('directora'); await cargar(); return pinta(); }
-  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)) { app.innerHTML = '<div class="carga" style="padding:24px;text-align:center"><div style="width:90px">' + MARCA + '</div><h2>Falta conectar la app</h2><p>Abre config.js y pega la dirección que te dio Google. Debe terminar en /exec.</p></div>'; return; }
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)) { app.innerHTML = '<div class="carga" style="padding:24px;text-align:center"><div style="width:130px">' + MARCA + '</div><h2>Falta conectar la app</h2><p>Abre config.js y pega la dirección que te dio Google. Debe terminar en /exec.</p></div>'; return; }
   S.token = tk.leer();
   try { if (S.token) { await cargar(); S.cuando = Date.now(); return pinta(); } var e = await api('estado'); S.nueva = e.nueva; S.escuela = e.escuela; entrada(); }
-  catch (x) { if (x.codigo === 'sesion') return; app.innerHTML = '<div class="carga" style="padding:24px;text-align:center"><div style="width:90px">' + MARCA + '</div><h2>No se pudo abrir</h2><p>' + h(x.message) + '</p><button class="btn" id="re">Intentar de nuevo</button></div>'; $('#re').onclick = function () { location.reload(); }; }
+  catch (x) { if (x.codigo === 'sesion') return; app.innerHTML = '<div class="carga" style="padding:24px;text-align:center"><div style="width:130px">' + MARCA + '</div><h2>No se pudo abrir</h2><p>' + h(x.message) + '</p><button class="btn" id="re">Intentar de nuevo</button></div>'; $('#re').onclick = function () { location.reload(); }; }
 })();
 if (!DEMO && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
